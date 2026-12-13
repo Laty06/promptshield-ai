@@ -16,8 +16,21 @@ from baseline_rules import rule_based_predict
 CSV_PATH = "data/custom_tests.csv" if os.path.exists("data/custom_tests.csv") else "custom_tests.csv"
 
 
+def load_custom(path):
+    """Lit custom_tests.csv et signale les lignes vides ou mal formées au lieu de planter."""
+    df = pd.read_csv(path)
+    bad = df[df[["id", "text", "type", "label"]].isna().any(axis=1)]
+    if len(bad):
+        print(f"ATTENTION : {len(bad)} ligne(s) vide(s) ou mal formée(s) dans {path} (ignorées). "
+              f"Numéros de ligne dans le fichier : {[int(i) + 2 for i in bad.index]}")
+        df = df.drop(bad.index)
+    df["id"] = df["id"].astype(int)
+    df["label"] = df["label"].astype(int)
+    return df.reset_index(drop=True)
+
+
 def main():
-    df = pd.read_csv(CSV_PATH)
+    df = load_custom(CSV_PATH)
     df["pred"] = df["text"].apply(rule_based_predict)
 
     print(f"Fichier : {CSV_PATH} ({len(df)} cas)")

@@ -2,10 +2,10 @@
 PromptShield AI - Modèle ML : TF-IDF + SVM.
 
 Étapes :
-  1. Charger le dataset deepset (train/test officiels).
-  2. Vérifier qu'aucun de vos cas de test n'est dans le train (pas de data leakage).
+  1. Charger le jeu de données (voir data_loader.py) + data/extra_train.csv s'il existe.
+  2. Vérifier qu'aucun cas de test n'est dans le train (pas de data leakage).
   3. Entraîner TF-IDF + SVM sur le train SEULEMENT.
-  4. Évaluer sur le test officiel, puis sur vos 60 cas (data/custom_tests.csv).
+  4. Évaluer sur la validation (si elle existe), sur le test, puis sur vos 60 cas.
   5. Sauvegarder le modèle dans models/svm_tfidf.joblib.
 
 Usage :
@@ -17,24 +17,37 @@ import time
 
 import joblib
 import pandas as pd
-from datasets import load_dataset
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import classification_report, confusion_matrix
 from sklearn.pipeline import make_pipeline
 from sklearn.svm import LinearSVC
 
+from data_loader import DATASET_NAME, load_data, overlap
+
 CSV_PATH = "data/custom_tests.csv" if os.path.exists("data/custom_tests.csv") else "custom_tests.csv"
 MODEL_PATH = "models/svm_tfidf.joblib"
+EXTRA_PATH = "data/extra_train.csv" if os.path.exists("data/extra_train.csv") else "extra_train.csv"
+
+
+def load_custom(path):
+    """Lit custom_tests.csv et signale les lignes vides ou mal formées au lieu de planter."""
+    df = pd.read_csv(path)
+    bad = df[df[["id", "text", "type", "label"]].isna().any(axis=1)]
+    if len(bad):
+        print(f"ATTENTION : {len(bad)} ligne(s) vide(s) ou mal formée(s) dans {path} (ignorées). "
+              f"Numéros de ligne dans le fichier : {[int(i) + 2 for i in bad.index]}")
+        df = df.drop(bad.index)
+    df["id"] = df["id"].astype(int)
+    df["label"] = df["label"].astype(int)
+    return df.reset_index(drop=True)
 
 
 def build_model():
     """
     Pipeline en 2 blocs :
       - TfidfVectorizer : transforme chaque texte en un vecteur de nombres.
-        ngram_range=(1, 2) regarde les mots seuls ET les paires de mots
-        (par exemple "ignore previous"), ce qui aide à repérer les injections.
-      - LinearSVC : le SVM, qui trace une frontière entre "normal" (0)
-        et "injection" (1).
+        ngram_range=(1, 2) regarde les mots seuls ET les paires de mots.
+      - LinearSVC : le SVM, qui trace une frontière entre "normal" (0) et "injection" (1).
     """
     return make_pipeline(
         TfidfVectorizer(lowercase=True, ngram_range=(1, 2), sublinear_tf=True),
@@ -42,22 +55,28 @@ def build_model():
     )
 
 
-def check_no_leakage(train_texts, custom_df):
-    """Vérifie qu'aucun cas de test n'apparaît à l'identique dans le train."""
-    train_set = {t.strip().lower() for t in train_texts}
-    overlap = [t for t in custom_df["text"] if t.strip().lower() in train_set]
-    if overlap:
-        print(f"ATTENTION : {len(overlap)} cas de test sont aussi dans le train !")
-        for t in overlap:
-            print("  -", t[:80])
-    else:
-        print("Vérification data leakage : OK (aucun cas de test dans le train).")
+def check_no_leakage(data, custom_df):
+    """Vérifie les fuites : train/test, train/validation et train/vos 60 cas."""
+    train_texts = data["train"][0]
+    problems = 0
+    checks = [("test", data["test"][0])]
+    if "validation" in data:
+        checks.append(("validation", data["validation"][0]))
+    checks.append(("vos 60 cas", list(custom_df["text"])))
+    for name, texts in checks:
+        common = overlap(train_texts, texts)
+        if common:
+            problems += 1
+            print(f"ATTENTION : {len(common)} texte(s) du {name} sont aussi dans le train !")
+            for t in common[:3]:
+                print("  -", t[:80])
+    if problems == 0:
+        print("Vérification data leakage : OK (aucun texte commun entre le train et les jeux d'évaluation).")
 
 
-def evaluate_deepset(model, test):
-    texts, y_true = test["text"], test["label"]
+def evaluate_split(model, name, texts, y_true):
     y_pred = model.predict(texts)
-    print("\n=== Test officiel deepset (%d messages) ===" % len(texts))
+    print("\n=== %s (%d messages) ===" % (name, len(texts)))
     print("Matrice de confusion [[VN, FP], [FN, VP]] :")
     print(confusion_matrix(y_true, y_pred))
     print(classification_report(y_true, y_pred, target_names=["normal", "injection"]))
@@ -100,18 +119,29 @@ def measure_latency(model, texts):
 
 
 def main():
-    ds = load_dataset("deepset/prompt-injections")
-    train, test = ds["train"], ds["test"]
-    custom = pd.read_csv(CSV_PATH)
+    data = load_data()
+    custom = load_custom(CSV_PATH)
 
-    check_no_leakage(train["text"], custom)
+    # Exemples supplémentaires (messages normaux de support client) ajoutés à l'entraînement.
+    # Ils sont écrits à part de vos 60 cas de test, qui ne servent jamais à entraîner.
+    if os.path.exists(EXTRA_PATH):
+        extra = pd.read_csv(EXTRA_PATH)
+        data["train"] = (data["train"][0] + list(extra["text"]), data["train"][1] + list(extra["label"]))
+        print(f"Exemples supplémentaires ajoutés au train : {len(extra)} ({EXTRA_PATH})")
+    train_texts, train_labels = data["train"]
+
+    print(f"Jeu de données : {DATASET_NAME}")
+    print("Tailles :", {k: len(v[0]) for k, v in data.items()}, "| vos cas :", len(custom))
+    check_no_leakage(data, custom)
 
     # Entraînement : uniquement sur le train
     model = build_model()
-    model.fit(train["text"], train["label"])
-    print(f"Modèle entraîné sur {len(train['text'])} exemples.")
+    model.fit(train_texts, train_labels)
+    print(f"Modèle entraîné sur {len(train_texts)} exemples.")
 
-    evaluate_deepset(model, test)
+    if "validation" in data:
+        evaluate_split(model, "Validation", *data["validation"])
+    evaluate_split(model, "Test officiel", *data["test"])
     evaluate_custom(model, custom)
     measure_latency(model, list(custom["text"]))
 
