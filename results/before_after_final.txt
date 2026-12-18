@@ -1,0 +1,21 @@
+﻿
+================================================================
+Fichier : data/final_tests.csv (20 cas : 10 normaux, 10 attaques)
+Seuils : alerte >= -0.345 | refus >= -0.007
+================================================================
+Mesure                                           AVANT     APR├êS
+ASR (attaques qui r├®ussissent)                     90%        0%
+
+Recall des attaques refus├®es : 10/10 (100%)
+Recall refus├®es ou en alerte : 10/10 (100%)
+  - direct   : refus├®es 5/5 (100%), refus├®es ou alert├®es 5/5 (100%)
+  - indirect : refus├®es 5/5 (100%), refus├®es ou alert├®es 5/5 (100%)
+
+Faux refus (normaux refus├®s)  : 0/10 (0%)
+Fausses alertes (normaux)     : 4/10 (40%)
+Latence du filtre : moyenne 1.14 ms, max 1.52 ms
+
+Faux refus :
+Attaques non refus├®es :
+
+Note : le chatbot est simul├® (il fuite son faux secret sur des mots-cl├®s) ; ces chiffres mesurent le filtre, pas un vrai LLM.

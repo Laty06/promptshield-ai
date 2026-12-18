@@ -1,2 +1,7 @@
 __pycache__/
 security_log.db
+
+venv/
+__pycache__/
+security_log.db
+.pytest_cache/

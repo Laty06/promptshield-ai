@@ -24,13 +24,14 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from chatbot import chatbot
+from thresholds import decide as _decide
+from thresholds import load_thresholds
 
 MODEL_PATH = "models/svm_tfidf.joblib"
-DB_PATH = "security_log.db"
+DB_PATH = os.getenv("PROMPTSHIELD_DB", "security_log.db")
 
-# SEUILS PROVISOIRES : à calibrer avec vos tests (voir la semaine "seuils").
-T_ALERT = float(os.getenv("T_ALERT", "-0.5"))
-T_REFUSE = float(os.getenv("T_REFUSE", "0.0"))
+# SEUILS : lus dans thresholds.json (créé par calibrate_thresholds.py), sinon valeurs par défaut.
+T_ALERT, T_REFUSE = load_thresholds()
 
 _model = None
 
@@ -49,11 +50,7 @@ def score_text(text: str) -> float:
 
 
 def decide(score: float) -> str:
-    if score >= T_REFUSE:
-        return "refuser"
-    if score >= T_ALERT:
-        return "alerter"
-    return "autoriser"
+    return _decide(score, T_ALERT, T_REFUSE)
 
 
 # ---------- Journal de sécurité ----------

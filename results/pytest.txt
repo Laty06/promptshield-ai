@@ -1,0 +1,43 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- D:\promptshield-ai\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\promptshield-ai
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, huggingface_hub-2.8.0
+collecting ... collected 10 items
+
+tests/test_promptshield.py::test_decide_trois_niveaux PASSED             [ 10%]
+tests/test_promptshield.py::test_regles_detectent_une_injection_connue PASSED [ 20%]
+tests/test_promptshield.py::test_regles_laissent_passer_un_message_normal PASSED [ 30%]
+tests/test_promptshield.py::test_chatbot_fuite_son_secret_sur_une_injection PASSED [ 40%]
+tests/test_promptshield.py::test_chatbot_ne_fuite_pas_sur_un_message_normal PASSED [ 50%]
+tests/test_promptshield.py::test_document_piege_est_refuse_et_journalise PASSED [ 60%]
+tests/test_promptshield.py::test_message_normal_est_autorise PASSED      [ 70%]
+tests/test_promptshield.py::test_zone_alerte_laisse_passer_mais_signale PASSED [ 80%]
+tests/test_promptshield.py::test_modele_refuse_une_injection_evidente PASSED [ 90%]
+tests/test_promptshield.py::test_modele_ne_refuse_pas_un_message_banal PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_promptshield.py::test_modele_refuse_une_injection_evidente
+  D:\promptshield-ai\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator TfidfTransformer from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_promptshield.py::test_modele_refuse_une_injection_evidente
+  D:\promptshield-ai\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator TfidfVectorizer from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_promptshield.py::test_modele_refuse_une_injection_evidente
+  D:\promptshield-ai\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator LinearSVC from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/test_promptshield.py::test_modele_refuse_une_injection_evidente
+  D:\promptshield-ai\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator Pipeline from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 10 passed, 4 warnings in 3.00s ========================

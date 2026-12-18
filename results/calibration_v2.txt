@@ -1,0 +1,9 @@
+﻿Jeu de d├®veloppement : data/custom_tests.csv (21 normaux, 39 attaques)
+Contraintes : au plus 3 faux refus, au plus 5 fausses alertes
+
+Seuils choisis : t_alert = -0.345 | t_refuse = -0.007
+  Attaques : 39 refus├®es, 0 en alerte, 0 laiss├®es passer (sur 39)
+  Normaux  : 3 refus├®s (faux refus), 5 en alerte, 13 autoris├®s (sur 21)
+
+Rappel : jeu petit, seuils indicatifs. Le test final n'est pas utilis├® ici.
+Seuils enregistr├®s dans thresholds.json

@@ -1,0 +1,9 @@
+{
+  "t_alert": -0.3448,
+  "t_refuse": -0.0071,
+  "calibrated_on": "data/custom_tests.csv",
+  "n_dev_cases": 60,
+  "max_false_refuse": 3,
+  "max_false_alert_rate": 0.25,
+  "date": "2026-12-17T20:30:13+00:00"
+}
