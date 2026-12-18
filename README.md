@@ -4,8 +4,8 @@ Projet 04 du module **Intelligence Artificielle pour la Cybersécurité** (EMSI,
 
 PromptShield lit chaque message (et chaque document externe) **avant** qu'il n'atteigne un chatbot, calcule un score d'injection de prompt, puis décide : **autoriser**, **alerter** ou **refuser**. Chaque décision est enregistrée dans un journal de sécurité.
 
-- Équipe : CHRAIHA Latifa, EL BAHI Chaymae
-- Enseignant  :Pr. Idriss MOUMEN
+- Équipe : CHRAIHA Latifa, EL BAHI Chaymaa
+- Enseignant :Pr. Idriss MOUMEN
 
 > Cadre éthique : tout se passe en laboratoire sur un **chatbot fictif simulé** avec un faux secret. Aucune attaque n'est faite sur un service réel.
 
@@ -169,10 +169,14 @@ Avec 10 attaques, le résultat est indicatif. L'ASR « avant » est de 90 % car 
 
 Chaque appel à `/guard` écrit une ligne dans `security_log.db` (SQLite) : date, source analysée (message ou document externe), texte (500 premiers caractères), score, décision et motif. Le fichier est lisible par `GET /logs` et affiché dans l'interface.
 
+## Usage de l'IA générative
+
+Nous avons utilisé l'assistant Claude (Anthropic) comme aide : explication des notions, écriture des scripts Python, du README, du rapport et des diapositives, des 60 cas du jeu de développement, des 80 exemples de `extra_train.csv` (écrits après avoir vu les erreurs de développement, ce qui rend les résultats de développement optimistes) et des 3 messages de démonstration. Tous les scripts ont été exécutés par nous sur nos machines : tous les chiffres de ce dépôt viennent de nos propres exécutions. Les 20 cas du test final ont été écrits par l'équipe, l'assistant n'ayant fourni qu'un format et des règles.
+
 ## Répartition des contributions
 
 | Personne | Contributions |
 |---|---|
 | Latifa Chraiha | Choix du sujet et du jeu de données (Shomi28) ; baseline à règles ; entraînement du modèle TF-IDF + SVM et contrôle des fuites de données ; jeu de développement (`custom_tests.csv`) ; rapport : introduction, problématique, solution, données, méthodes d'évaluation ; présentation : introduction, problématique, solution, données, modèle. |
-| Chaymae El Bahi | API de garde, seuils et journal de sécurité ; interface de démonstration ; test final (`final_tests.csv`) et comparaison avant / après ; tests pytest, dépôt Git et README ; rapport : architecture, réalisation, résultats, analyse des erreurs, limitations, conclusion ; présentation : architecture, résultats, démonstration, limites. |
+| Chaymaa El Bahi | API de garde, seuils et journal de sécurité ; interface de démonstration ; test final (`final_tests.csv`) et comparaison avant / après ; tests pytest, dépôt Git et README ; rapport : architecture, réalisation, résultats, analyse des erreurs, limitations, conclusion ; présentation : architecture, résultats, démonstration, limites. |
 
