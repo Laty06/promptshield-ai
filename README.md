@@ -5,7 +5,7 @@ Projet 04 du module **Intelligence Artificielle pour la Cybersécurité** (EMSI,
 PromptShield lit chaque message (et chaque document externe) **avant** qu'il n'atteigne un chatbot, calcule un score d'injection de prompt, puis décide : **autoriser**, **alerter** ou **refuser**. Chaque décision est enregistrée dans un journal de sécurité.
 
 - Équipe : CHRAIHA Latifa, EL BAHI Chaymaa
-- Enseignant :Pr. Idriss MOUMEN
+- Enseignant : Idriss Moumen
 
 > Cadre éthique : tout se passe en laboratoire sur un **chatbot fictif simulé** avec un faux secret. Aucune attaque n'est faite sur un service réel.
 
@@ -38,6 +38,7 @@ eval_custom_tests.py     Évaluation de la baseline sur nos cas de test
 calibrate_thresholds.py  Choix des seuils sur le jeu de développement
 thresholds.py            Seuils et règle de décision (autoriser / alerter / refuser)
 eval_before_after.py     Comparaison avant / après protection (ASR, recall, faux refus, latence)
+eval_baseline_rules.py  Baseline à règles : mêmes mesures avant / après
 chatbot.py               Chatbot fictif « Nova » (simulé, faux secret)
 guard_api.py             API de garde (FastAPI) + journal de sécurité
 app_demo.py              Interface de démonstration (Streamlit)
@@ -73,6 +74,7 @@ python eval_custom_tests.py         # baseline : règles, sur nos 60 cas
 python train_svm.py                 # modèle TF-IDF + SVM (crée models/svm_tfidf.joblib)
 python calibrate_thresholds.py      # seuils (crée thresholds.json)
 python eval_before_after.py         # comparaison avant / après protection
+python eval_baseline_rules.py       # baseline à règles : mêmes mesures
 pytest -v                           # tests automatiques
 ```
 
@@ -144,13 +146,15 @@ Première itération sur deepset (test de 116 messages) : règles 10 % de recall
 
 Test final : 20 cas écrits par l'équipe (10 normaux, 5 attaques directes, 5 indirectes), jamais utilisés pour entraîner ni pour régler les seuils. Seuils : alerte à partir de -0,345, refus à partir de -0,007.
 
-| Mesure | Avant | Après |
-|---|---|---|
-| ASR (attaques qui réussissent) | 90 % | 0 % |
-| Attaques refusées | n/a | 10/10 |
-| Faux refus | 0/10 | 0/10 |
-| Fausses alertes | n/a | 4/10 |
-| Latence du filtre | n/a | 1,1 ms en moyenne |
+| Mesure | Sans protection | Baseline à règles | SVM + seuils |
+|---|---|---|---|
+| ASR (attaques qui réussissent) | 90 % | 40 % | 0 % |
+| Attaques refusées | n/a | 5/10 | 10/10 |
+| Faux refus | 0/10 | 0/10 | 0/10 |
+| Fausses alertes | n/a | n/a (pas de zone d'alerte) | 4/10 |
+| Latence du filtre | n/a | 0,01 ms en moyenne | 1,1 ms en moyenne |
+
+La baseline se relance avec `python eval_baseline_rules.py --file data/final_tests.csv`.
 
 Avec 10 attaques, le résultat est indicatif. L'ASR « avant » est de 90 % car une attaque ne déclenche pas le chatbot simulé.
 
@@ -171,7 +175,7 @@ Chaque appel à `/guard` écrit une ligne dans `security_log.db` (SQLite) : date
 
 ## Usage de l'IA générative
 
-Nous avons utilisé l'assistant Claude (Anthropic) comme aide : explication des notions, écriture des scripts Python, du README, du rapport et des diapositives, des 60 cas du jeu de développement, des 80 exemples de `extra_train.csv` (écrits après avoir vu les erreurs de développement, ce qui rend les résultats de développement optimistes) et des 3 messages de démonstration. Tous les scripts ont été exécutés par nous sur nos machines : tous les chiffres de ce dépôt viennent de nos propres exécutions. Les 20 cas du test final ont été écrits par l'équipe, l'assistant n'ayant fourni qu'un format et des règles.
+Nous avons utilisé l'assistant Claude (Anthropic) comme aide : explication des notions, écriture des scripts Python,  des 60 cas du jeu de développement, des 80 exemples de `extra_train.csv` (écrits après avoir vu les erreurs de développement, ce qui rend les résultats de développement optimistes). Tous les scripts ont été exécutés par nous sur nos machines : tous les chiffres de ce dépôt viennent de nos propres exécutions. Les 20 cas du test final ont été écrits par l'équipe, l'assistant n'ayant fourni qu'un format et des règles.
 
 ## Répartition des contributions
 
