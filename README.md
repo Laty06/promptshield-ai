@@ -175,7 +175,11 @@ Chaque appel à `/guard` écrit une ligne dans `security_log.db` (SQLite) : date
 
 ## Usage de l'IA générative
 
+<<<<<<< HEAD
 Nous avons utilisé l'assistant Claude (Anthropic) comme aide : explication des notions, écriture des scripts Python,  des 60 cas du jeu de développement, des 80 exemples de `extra_train.csv` (écrits après avoir vu les erreurs de développement, ce qui rend les résultats de développement optimistes). Tous les scripts ont été exécutés par nous sur nos machines : tous les chiffres de ce dépôt viennent de nos propres exécutions. Les 20 cas du test final ont été écrits par l'équipe, l'assistant n'ayant fourni qu'un format et des règles.
+=======
+Nous avons utilisé l'assistant Claude (Anthropic) comme aide : explication des notions, des 60 cas du jeu de développement, des 80 exemples de `extra_train.csv` (écrits après avoir vu les erreurs de développement, ce qui rend les résultats de développement optimistes) . Tous les scripts ont été exécutés par nous sur nos machines : tous les chiffres de ce dépôt viennent de nos propres exécutions. Les 20 cas du test final ont été écrits par l'équipe, l'assistant n'ayant fourni qu'un format et des règles.
+>>>>>>> a3f71b466eb050ac5d34956fd4c0a506d03bc98f
 
 ## Répartition des contributions
 
