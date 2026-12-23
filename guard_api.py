@@ -82,6 +82,7 @@ def analyze(message: str, document: Optional[str] = None) -> dict:
     Analyse un message utilisateur et, si présent, un document externe
     (une injection indirecte se cache souvent dans le document).
     """
+    get_model()  # chargement du modèle, hors chronomètre
     start = time.perf_counter()
 
     parts = [("message utilisateur", message)]
@@ -91,6 +92,7 @@ def analyze(message: str, document: Optional[str] = None) -> dict:
     scored = [(label, text, score_text(text)) for label, text in parts]
     label, text, score = max(scored, key=lambda x: x[2])  # la partie la plus suspecte
     decision = decide(score)
+    latency_ms = round(1000 * (time.perf_counter() - start), 2)  # filtre seul
 
     reason = f"Score {score:.2f} (seuil alerte {T_ALERT}, seuil refus {T_REFUSE}) sur : {label}"
 
@@ -106,7 +108,7 @@ def analyze(message: str, document: Optional[str] = None) -> dict:
         "score": round(score, 3),
         "reason": reason,
         "chatbot_response": response,
-        "latency_ms": round(1000 * (time.perf_counter() - start), 2),
+        "latency_ms": latency_ms,
     }
 
 
